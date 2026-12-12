@@ -244,7 +244,7 @@ No external computer, graphics engine or dedicated GPU is needed.
 
 Just an ESP32, a small display and a little bit of mathematics.
 
-**Keep moving. Keep glowing. Stay synthwave.** 🌆
+**Keep moving. Keep glowing. Stay synthwave.**
 
 ---
 
