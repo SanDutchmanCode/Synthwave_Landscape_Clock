@@ -1,74 +1,112 @@
-<div align="center">
-🌴 ESP32 CYD Synthwave 3D Klok
-Een retro jaren '80 Synthwave / Outrun 3D-landschapsklok voor de ESP32-2432S028 (Cheap Yellow Display)
-![Platform](https://img.shields.io/badge/Platform-ESP32-blue?style=for-the-badge&logo=espressif)
-![Display](https://img.shields.io/badge/Display-ILI9341%20320x240-ff0084?style=for-the-badge)
-![Framework](https://img.shields.io/badge/Framework-Arduino%20C++-00979D?style=for-the-badge&logo=arduino)
-![Style](https://img.shields.io/badge/Theme-Synthwave%2080s-9b59b6?style=for-the-badge)
-Functies • Layout & Rendering • Hardware • Installatie • Configuratie • Kleurenpalet
-</div>
----
-📖 Over dit project
-Dit project transformeert een ESP32-2432S028 in een geanimeerde retro-futuristische bureauklok. Met behulp van dubbele buffering (`TFT_eSprite`) rendert de ESP32 een vloeiend 3D-wireframe landschap met een ondergaande zon, twinkelende sterrenhemel, vallende sterren en een neon-klok. De ingebouwde RGB-LED op de achterzijde zorgt tegelijkertijd voor een ademende magenta sfeerverlichting.
----
-✨ Functies
-Vloeiende 3D-wereld: Procedureel gegenereerd wireframe-landschap met een centrale vallei en omliggende bergketens, gerenderd via het Painter's Algorithm voor correcte diepte.
-Retro Zon & Dithered Lucht: 3-punts kleurovergang met $2 \times 2$ Bayer-dithering om kleurbanden (color banding) op het 16-bits scherm te voorkomen, inclusief een horizontaal gestreepte zon met gloed.
-Dynamische Sterrenhemel: 65 subtiel bewegende en twinkelende sterren met af en toe een vallende ster aan de horizon.
-NTP Tijd & Offline Fallback: Synchroniseert automatisch de actuele tijd via WiFi (inclusief automatische zomer-/wintertijd via POSIX) en schakelt daarna WiFi uit om stroom en warmte te besparen.
-Neon Retro Klok: Strakke `HH:MM:SS`-weergave met een cyaankleurige kern, een 2px neon-roze rand en een zwarte schaduwrand voor optimale leesbaarheid.
-Ambiance RGB LED: De ingebouwde RGB-LED pulseert langzaam in een warme synthwave-magenta tint.
----
-📐 Layout & Rendering Architectuur
-De weergave gebruikt een Landscape-oriëntatie ($320 \times 240\text{ px}$) en wordt per frame volledig opgebouwd in het RAM-geheugen via een 16-bits sprite (`spr`) om flikkeringen (screen tearing) te voorkomen.
-Schermopbouw (ASCII Blueprint)
-```text
-(0,0) ────────────────────────────────────────────────────────── (319,0)
-│  *        ✦          *         .           *        ✦            │
-│      .          *         (Vallende ster)       .          *     │  Y: 0..84
-│  *        .           _.-""""-._          *          .           │  (Sterrenzone)
-│                     .'          '.                               │
-│                    /   RETRO SUN  \         (Zon: X=160, Y=96)   │
-│                   |================|        (Straal: 46px)       │
-(0,108) ════════════|════════════════|════════════════════════ (319,108) ← HORIZON_Y
-│   /\      /\      |================|      /\      /\             │
-│  /  \    /  \     /                \     /  \    /  \            │  Y: 109..239
-│ /    \  /    \   /   3D WIREFRAME   \   /    \  /    \           │  (3D Grid +
-│/      \/      \ /    VALLEI & BERG   \ /      \/      \          │   Perspectief)
-│                ╔══════════════════════╗                          │
-│                ║      21:45:00        ║  ← Klok (Gecentreerd,    │
-│                ╚══════════════════════╝     Y ≈ 209)             │
-(0,239) ──────────────────────────────────────────────────────── (319,239)
 ```
-Render-volgorde (Laagsgewijze opbouw in `loop()`)
-Elke frame doorloopt 5 vaste stappen van achter naar voren:
-Laag	Functie	Coördinaten & Logica
-1. Lucht & Dithering	`drawSkyAndSun()`	`Y = 0` t/m `108` (`HORIZON_Y`). 3-punts verloop met $2 \times 2$ Bayer-dithering.
-2. Sterren & Meteoor	`updateAndDrawStars()`	Begrensd tot `Y < HORIZON_Y - 22` (`Y < 86`) zodat sterren niet door de zon heen schijnen.
-3. Zon & Gloed	`drawSkyAndSun()`	Middelpunt op `(160, 96)` (`HORIZON_Y - 12`), straal `46px`, gloed `66px`. Onderzijde geknipt op `Y = 108`.
-4. 3D Grid & Bergen	`project3D()` + Painter's Algo	`Y = 109` t/m `239`. Raster van `17 kolom × 14 rijen` (`COLS × ROWS`). Wordt van achter (`r = 12`) naar voren (`r = 0`) getekend met gevulde driehoeken (`COL_MOUNTAIN`) en cyaan wireframe-lijnen.
-5. Neon Klok	`drawRetroClock()`	Horizontaal gecentreerd (`X = 160`), verticaal onderaan (`Y = 240 - 2 - 3 - (textH/2) - 10`). Opgebouwd uit 3 lagen: zwarte buitenrand (`3px`), neon-roze rand (`2px`) en cyaan kern.
-3D-naar-2D Projectieformule
-De projectie van de 3D-coördinaten $(x, y, z)$ naar 2D-schermpixels $(p_x, p_y)$ gebruikt een vast gezichtsveld (`FOV = 155.0f`):
-$$p_x = \frac{\text{SCREEN_W}}{2} + x \cdot \frac{\text{FOV}}{z}$$
-$$p_y = \text{HORIZON_Y} + (28.0 - y) \cdot \frac{\text{FOV}}{z}$$
+# 🌆 ESP32 Synthwave Clock & 3D Terrain Visualizer
+
+![Platform](https://img.shields.io/badge/Platform-ESP32-blue?style=flat-square&logo=espressif)
+![Display](https://img.shields.io/badge/Display-ILI9341%20(320x240)-purple?style=flat-square)
+![Library](https://img.shields.io/badge/Library-TFT__eSPI-orange?style=flat-square)
+![Style](https://img.shields.io/badge/Aesthetic-Synthwave%20%2F%20Outrun-ff007f?style=flat-square)
+
+A retro-futuristic **Synthwave / Outrun clock and 3D terrain visualizer** built for the **ESP32-2432S028** (commonly known as the *Cheap Yellow Display* / CYD). It combines a real-time 3D wireframe landscape, a dithered sunset, shooting stars, and a neon-outlined digital clock with automatic NTP time sync and a pulsing RGB LED.
+
 ---
-🛠️ Benodigde Hardware
-Component	Specificatie
-Microcontroller & Scherm	ESP32-2432S028R (Cheap Yellow Display / CYD) — 2.8" TFT 320x240 (ILI9341)
-Voeding / Data	Micro-USB of USB-C kabel (afhankelijk van jouw board-revisie)
+
+## 📑 Table of Contents
+
+- [✨ Features](#-features)
+- [🛠️ Hardware & Requirements](#️-hardware--requirements)
+- [📐 Layout & Rendering Architecture](#-layout--rendering-architecture)
+- [⚙️ Installation & Configuration](#️-installation--configuration)
+- [🎛️ Customization Options](#️-customization-options)
+
 ---
-🚀 Installatie & Setup
-1. Vereiste Bibliotheken
-Zorg ervoor dat je de volgende zaken hebt geïnstalleerd in de Arduino IDE (of PlatformIO):
-ESP32 Board Package (`v3.0.0` of hoger vereist vanwege `ledcAttach`)
-TFT_eSPI door Bodmer
+
+## ✨ Features
+
+- **Real-Time 3D Wireframe Terrain:** Procedurally generated mountain ranges flanking a central valley, smoothly projected with perspective and depth-based cyan shading.
+- **Synthwave Sky & Retro Sun:**
+  - 3-point `smoothstep` color gradient (midnight blue → indigo → magenta) with **2x2 Bayer dithering** to reduce 16-bit color banding on the TFT panel.
+  - Striped retro sun with a soft glow around the horizon.
+- **Dynamic Starfield:** 65 twinkling stars with subtle lateral drift and occasional shooting stars with fading trails.
+- **Neon Digital Clock (`HH:MM:SS`):** Features a cyan fill, a 2px neon-pink outline, and a 1px black outer border for high contrast over the 3D grid.
+- **WiFi NTP & Offline Fallback:** Syncs automatically with `pool.ntp.org` (including Dutch daylight saving / standard time `CET-1CEST`) and turns off the WiFi radio afterward to save power and reduce heat. Without WiFi, the clock runs from a configurable fallback time.
+- **Ambient RGB LED:** The built-in RGB LED smoothly fades in synthwave magenta to match the evening glow.
+
+---
+
+## 🛠️ Hardware & Requirements
+
+| Component | Specification |
+| :--- | :--- |
+| **Microcontroller / Display** | ESP32-2432S028 (Cheap Yellow Display, 2.8" 320×240 TFT) |
+| **Display Driver** | ILI9341 (over SPI) |
+| **Backlight Pin** | `GPIO 21` |
+| **Built-in RGB LED** | Red: `GPIO 4`, Green: `GPIO 16`, Blue: `GPIO 17` (Active-Low) |
+
+> [!NOTE]
+> Using a different ESP32 board with a separate ILI9341 display? Update the `LED_R`, `LED_G`, `LED_B`, and backlight (`21`) pins in the sketch to match your wiring.
+
+---
+
+## 📐 Layout & Rendering Architecture
+
+All graphics are rendered first into a full-screen `TFT_eSprite` (`320 × 240` pixels in 16-bit color, with 8-bit fallback) before pushing the complete frame to the display. This prevents screen tearing and flicker.
+
+### Screen Coordinates & Layout (`320 × 240`)
+
+```text
+(0,0) ─────────────────────────────────────────────────────── (319,0)
+  │  *      .   *    Starfield (y: 2 .. HORIZON_Y - 24)   *     │
+  │        .          *         .-"""-.         *                │
+  │   *         .              /  Sun  \    *       .            │
+  │                           |=========|                        │
+(0,108) ──────────────────────|=========|─────────────────── (319,108)  <-- HORIZON_Y
+  │      /\      /\           '---------'         /\      /\     │
+  │     /  \    /  \      3D Wireframe Grid      /  \    /  \    │
+  │    /    \  /    \   (Painter's Algorithm)   /    \  /    \   │
+  │   /      \/      \    ┌───────────────┐    /      \/      \  │
+  │  /                \   │   21:45:00    │   /                \ │
+  │ /                  \  └───────────────┘  /                  \│
+(0,239) ───────────────────────────────────────────────────── (319,239)
+
+```
+
+### Frame Rendering Order (`loop()`)
+
+1. **Sky Gradient (`y = 0` to `108`):** Computes the vertical color gradient per scanline and applies 2x2 Bayer dithering.
+2. **Stars & Shooting Stars:** Draws twinkling stars and active shooting stars above the horizon (`y < HORIZON_Y - 22`).
+3. **Sun & Glow:** Renders a radial glow (`glowR = 66`) and the striped sun (`sunR = 46`, centered at `x = 160, y = 96`).
+4. **3D Terrain & Grid (`y = 109` to `239`):**
+* Projects a grid of `14` rows deep by `17` columns wide into 2D screen coordinates using:
+
+$$\text{scale} = \frac{\text{FOV}}{z}, \quad x_{2D} = 160 + x \cdot \text{scale}, \quad y_{2D} = 108 + (28 - y) \cdot \text{scale}$$
+
+
+* Draws back-to-front (*Painter's Algorithm*) filled dark mountain quads (`COL_MOUNTAIN`) with cyan grid lines that brighten closer to the camera.
+
+
+5. **Retro Clock Overlay:** Draws the time centered near the bottom (`centerY = 240 - 2 - 3 - (textH / 2) - 10`) in three passes:
+* Black outer border (`3px` radius)
+* Neon-pink outline (`2px` radius, color `0xF810`)
+* Cyan interior text (`0x06DA`, text size `4`)
+
+
+
+---
+
+## ⚙️ Installation & Configuration
+
+### 1. Required Libraries
+
+Install via the Arduino IDE Library Manager or PlatformIO:
+
+* **TFT_eSPI** by Bodmer
+
 > [!IMPORTANT]
-> Voor de ESP32-2432S028 moet het `User_Setup.h`-bestand van de `TFT_eSPI`-bibliotheek correct zijn geconfigureerd voor de ILI9341-driver en de specifieke SPI-pinnen van het bord.
-<details>
-<summary><b>📄 Bekijk aanbevolen <code>User_Setup.h</code> configuratie (klik om uit te klappen)</b></summary>
+> **Configuring `TFT_eSPI` for the ESP32-2432S028 (CYD):**
+> Make sure your `User_Setup.h` inside the `TFT_eSPI` library folder matches the CYD pinout.
+
 ```cpp
-#define ILI9341_2_DRIVER     // Of ILI9341_DRIVER afhankelijk van je paneel
+#define ILI9341_2_DRIVER
 #define TFT_WIDTH  240
 #define TFT_HEIGHT 320
 
@@ -78,45 +116,39 @@ TFT_eSPI door Bodmer
 #define TFT_CS   15
 #define TFT_DC    2
 #define TFT_RST  -1
-#define TFT_BL   21          // Wordt in de sketch automatisch hoog gezet
+#define TFT_BL   21
 
-#define SPI_FREQUENCY  40000000
+#define SPI_FREQUENCY  55000000
+#define SPI_READ_FREQUENCY  20000000
+
 ```
-</details>
-2. Flashen
-Clone deze repository of kopieer de `.ino`-code naar een nieuwe Arduino sketch.
-Selecteer in de Arduino IDE bij Tools > Board het ESP32 Dev Module.
-Pas bovenaan in de code je WiFi-gegevens aan (zie Configuratie).
-Klik op Upload om de code naar het bord te schrijven.
----
-⚙️ Configuratie
-Bovenaan in de sketch kun je eenvoudig het gedrag van de klok en animatie aanpassen:
-WiFi & Tijdzone
+
+### 2. WiFi & Timezone Setup
+
+Open the sketch and update the configuration constants near the top:
+
 ```cpp
-const char* WIFI_SSID = "YOUR_SSID";
+const char* WIFI_SSID = "YOUR_SSID";       // Leave empty ("") for direct offline mode
 const char* WIFI_PASS = "YOUR_PASSWORD";
-const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3"; // Nederlandse tijdzone (NL)
-```
-> [!TIP]
-> Laat `WIFI_SSID` leeg (`""`) als je de klok zonder WiFi gebruikt. Het bord slaat de verbindingspoging dan direct over en start zonder vertraging op in offline modus.
-Offline Fallback Tijd
-Als er geen WiFi beschikbaar is, telt de klok automatisch door vanaf deze ingestelde starttijd:
-```cpp
-int fallbackHour   = 21;
-int fallbackMinute = 45;
-int fallbackSecond = 0;
-```
-RGB LED Logica & 3D-instellingen
-```cpp
-#define LED_ACTIVE_LOW true // Zet op false als jouw CYD-revisie active-high logica gebruikt
+const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3"; // Default: Netherlands / Central Europe
 
-float speed = 4.85f;        // Vliegsnelheid over het 3D-landschap
-#define FOV 155.0f          // Gezichtsveld / dieptewerking van het raster
 ```
+
 ---
-🎨 Kleurenpalet
-Element	Beschrijving	RGB565	Hex / Preview
-Bergen (vulling)	Zeer donkerblauw / zwart	`0x0008`	`#000042`
-Klok (kern)	Lichtblauw / cyaan	`0x06DA`	`#00DBD6`
-Klok (rand)	Neon-roze	`0xF810`	`#FF0084`
-Gridlijnen	Dynamisch cyaan-blauw verloop op basis van diepte	Variabel	Berekend in `getDepthColor()`
+
+## 🎛️ Customization Options
+
+| Parameter | Default | Effect |
+| --- | --- | --- |
+| `speed` | `4.85f` | Forward movement speed over the 3D grid |
+| `FOV` | `155.0f` | Field of view / perspective depth of the 3D projection |
+| `NUM_STARS` | `65` | Number of stars in the night sky |
+| `LED_ACTIVE_LOW` | `true` | Set to `false` if your board's RGB LED uses active-high logic |
+| `fallbackHour / Minute` | `21` / `45` | Starting time when WiFi is disabled or unavailable |
+
+> [!TIP]
+> Want more pink in the setting sun? Lower the `0.65f` divisor in `drawSkyAndSun()` (`float t = smoothstep(u / 0.65f);`) to a value such as `0.40f`.
+
+```
+
+```
