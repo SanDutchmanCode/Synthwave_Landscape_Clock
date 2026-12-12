@@ -1,11 +1,6 @@
 ```
 # 🌆 ESP32 Synthwave Clock & 3D Terrain Visualizer
 
-![Platform](https://img.shields.io/badge/Platform-ESP32-blue?style=flat-square&logo=espressif)
-![Display](https://img.shields.io/badge/Display-ILI9341%20(320x240)-purple?style=flat-square)
-![Library](https://img.shields.io/badge/Library-TFT__eSPI-orange?style=flat-square)
-![Style](https://img.shields.io/badge/Aesthetic-Synthwave%20%2F%20Outrun-ff007f?style=flat-square)
-
 A retro-futuristic **Synthwave / Outrun clock and 3D terrain visualizer** built for the **ESP32-2432S028** (commonly known as the *Cheap Yellow Display* / CYD). It combines a real-time 3D wireframe landscape, a dithered sunset, shooting stars, and a neon-outlined digital clock with automatic NTP time sync and a pulsing RGB LED.
 
 ---
