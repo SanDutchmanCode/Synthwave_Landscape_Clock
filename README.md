@@ -1,4 +1,4 @@
-# 🌆 ESP32 Synthwave Clock & 3D Terrain Visualizer
+# ESP32 Synthwave Clock & 3D Terrain Visualizer
 
 **A retro-futuristic synthwave landscape, procedural 3D terrain animation and neon digital clock — powered by an ESP32.**
 
@@ -11,7 +11,7 @@
 
 ---
 
-## 🌌 About the Project
+## About the Project
 
 This project transforms an ESP32 Cheap Yellow Display (CYD) into a miniature retro-futuristic world.
 
@@ -23,9 +23,9 @@ The experience is completed by the onboard RGB LED, which produces a slowly puls
 
 The result is a combination of a functional digital clock and a continuously animated piece of retro-futuristic digital art.
 
-## ✨ Features
+## Features
 
-### 🏔️ Procedural 3D Terrain
+### Procedural 3D Terrain
 
 - Dynamically generated mountain landscape.
 - Central valley with elevated mountain ranges on both sides.
@@ -36,7 +36,7 @@ The result is a combination of a functional digital clock and a continuously ani
 - Dark mountain surfaces with luminous cyan/blue wireframe lines.
 - Painter's algorithm for drawing terrain from back to front.
 
-### 🌅 Synthwave Sky & Retro Sun
+### Synthwave Sky & Retro Sun
 
 - Three-stage atmospheric gradient:
   - Deep midnight blue.
@@ -48,7 +48,7 @@ The result is a combination of a functional digital clock and a continuously ani
 - Orange/yellow upper section transitioning into pink.
 - Soft atmospheric glow surrounding the sun.
 
-### ⭐ Animated Starfield
+### Animated Starfield
 
 - 65 individually animated stars.
 - Independent twinkle phases and animation speeds.
@@ -57,7 +57,7 @@ The result is a combination of a functional digital clock and a continuously ani
 - Randomly appearing shooting stars.
 - Shooting star trails with fading brightness.
 
-### 🕒 Neon Digital Clock
+### Neon Digital Clock
 
 - Large HH:MM:SS digital clock.
 - Automatic time synchronization through NTP.
@@ -68,7 +68,7 @@ The result is a combination of a functional digital clock and a continuously ani
 - Neon-pink outline.
 - Additional black outer border for contrast.
 
-### 💡 RGB LED Atmosphere
+### RGB LED Atmosphere
 
 The onboard RGB LED provides an additional ambient lighting effect.
 
@@ -80,7 +80,7 @@ The onboard RGB LED provides an additional ambient lighting effect.
 
 The LED effect is generated using a sine wave combined with smoothstep interpolation.
 
-## 🖥️ Hardware
+## Hardware
 
 **Target hardware:**
 
@@ -93,7 +93,7 @@ The LED effect is generated using a sine wave combined with smoothstep interpola
 
 No external hardware is required.
 
-## 📚 Required Libraries
+## Required Libraries
 
 Install the following libraries through the Arduino IDE Library Manager:
 
@@ -106,7 +106,7 @@ Install the following libraries through the Arduino IDE Library Manager:
 
 The ESP32 Arduino Core must support the LEDC API used by this project.
 
-## ⚙️ Configuration
+## Configuration
 
 ### WiFi Settings
 
@@ -119,12 +119,6 @@ const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3";
 ```
 
 If you want to run the clock without WiFi, leave the SSID empty:
-
-```cpp
-const char* WIFI_SSID = "";
-const char* WIFI_PASS = "";
-```
-
 The clock will then use its internal fallback timer.
 
 ### Offline Clock
@@ -213,7 +207,7 @@ The complete scene is rendered into an off-screen TFT sprite before being transf
 
 This helps prevent visible flickering during animation.
 
-## 🚀 Installation
+## Installation
 
 1. Install the ESP32 board package in Arduino IDE.
 2. Install TFT_eSPI.
@@ -229,7 +223,7 @@ This helps prevent visible flickering during animation.
 tft.setRotation(1);
 ```
 
-## 🔧 Technical Notes
+## Technical Notes
 
 - Designed around the ESP32-2432S028.
 - Uses 16-bit RGB565 graphics.
@@ -240,7 +234,7 @@ tft.setRotation(1);
 - Uses ESP32 LEDC PWM for RGB LED brightness control.
 - WiFi is disabled after the initial synchronization attempt to reduce unnecessary wireless activity.
 
-## 🔮 Project Philosophy
+## Project Philosophy
 
 This project is about turning a small embedded display into something more than a conventional clock.
 
