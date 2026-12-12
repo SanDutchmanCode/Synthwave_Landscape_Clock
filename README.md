@@ -177,7 +177,7 @@ The default configuration uses:
 
 Adjust the pin assignments and LED polarity if your CYD revision uses different wiring.
 
-## 🎨 Graphics & Rendering Techniques
+## Graphics & Rendering Techniques
 
 Several techniques are combined to create the visual effect:
 
