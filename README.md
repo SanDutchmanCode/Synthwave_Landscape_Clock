@@ -1,139 +1,257 @@
-```
 # 🌆 ESP32 Synthwave Clock & 3D Terrain Visualizer
 
-A retro-futuristic **Synthwave / Outrun clock and 3D terrain visualizer** built for the **ESP32-2432S028** (commonly known as the *Cheap Yellow Display* / CYD). It combines a real-time 3D wireframe landscape, a dithered sunset, shooting stars, and a neon-outlined digital clock with automatic NTP time sync and a pulsing RGB LED.
+**A retro-futuristic synthwave landscape, procedural 3D terrain animation and neon digital clock — powered by an ESP32.**
+
+![Platform](https://img.shields.io/badge/Platform-ESP32-blue?style=flat-square&logo=espressif)
+![Display](https://img.shields.io/badge/Display-ILI9341%20%7C%20320x240-purple?style=flat-square)
+![Framework](https://img.shields.io/badge/Framework-Arduino-00979D?style=flat-square&logo=arduino)
+![Graphics](https://img.shields.io/badge/Graphics-TFT__eSPI-orange?style=flat-square)
+![WiFi](https://img.shields.io/badge/Time-NTP%20%7C%20Offline-green?style=flat-square)
+![Style](https://img.shields.io/badge/Style-Synthwave%20%2F%20Retrowave-ff4da6?style=flat-square)
 
 ---
+
+## 🌌 About the Project
+
+This project transforms an ESP32 Cheap Yellow Display (CYD) into a miniature retro-futuristic world.
+
+A procedurally generated 3D mountain landscape continuously moves towards the viewer, beneath a colorful synthwave sky. Above the horizon, a striped retro sun glows against a gradient atmosphere filled with animated stars and occasional shooting stars.
+
+At the bottom of the display, a neon digital clock shows the current time.
+
+The experience is completed by the onboard RGB LED, which produces a slowly pulsing synthwave-magenta glow synchronized with the visual atmosphere.
+
+The result is a combination of a functional digital clock and a continuously animated piece of retro-futuristic digital art.
 
 ## ✨ Features
 
-- **Real-Time 3D Wireframe Terrain:** Procedurally generated mountain ranges flanking a central valley, smoothly projected with perspective and depth-based cyan shading.
-- **Synthwave Sky & Retro Sun:**
-  - 3-point `smoothstep` color gradient (midnight blue → indigo → magenta) with **2x2 Bayer dithering** to reduce 16-bit color banding on the TFT panel.
-  - Striped retro sun with a soft glow around the horizon.
-- **Dynamic Starfield:** 65 twinkling stars with subtle lateral drift and occasional shooting stars with fading trails.
-- **Neon Digital Clock (`HH:MM:SS`):** Features a cyan fill, a 2px neon-pink outline, and a 1px black outer border for high contrast over the 3D grid.
-- **WiFi NTP & Offline Fallback:** Syncs automatically with `pool.ntp.org` (including Dutch daylight saving / standard time `CET-1CEST`) and turns off the WiFi radio afterward to save power and reduce heat. Without WiFi, the clock runs from a configurable fallback time.
-- **Ambient RGB LED:** The built-in RGB LED smoothly fades in synthwave magenta to match the evening glow.
+### 🏔️ Procedural 3D Terrain
 
----
+- Dynamically generated mountain landscape.
+- Central valley with elevated mountain ranges on both sides.
+- Randomized terrain elevation for continuously changing scenery.
+- Perspective projection using a virtual 3D coordinate system.
+- Continuous forward movement through the landscape.
+- Depth-dependent grid colors.
+- Dark mountain surfaces with luminous cyan/blue wireframe lines.
+- Painter's algorithm for drawing terrain from back to front.
 
-## 🛠️ Hardware & Requirements
+### 🌅 Synthwave Sky & Retro Sun
 
-| Component | Specification |
-| :--- | :--- |
-| **Microcontroller / Display** | ESP32-2432S028 (Cheap Yellow Display, 2.8" 320×240 TFT) |
-| **Display Driver** | ILI9341 (over SPI) |
-| **Backlight Pin** | `GPIO 21` |
-| **Built-in RGB LED** | Red: `GPIO 4`, Green: `GPIO 16`, Blue: `GPIO 17` (Active-Low) |
+- Three-stage atmospheric gradient:
+  - Deep midnight blue.
+  - Synthwave indigo.
+  - Warm magenta horizon.
+- Smoothstep interpolation for natural color transitions.
+- 2x2 Bayer dithering to reduce visible color banding.
+- Large retro sun with horizontal cut-out stripes.
+- Orange/yellow upper section transitioning into pink.
+- Soft atmospheric glow surrounding the sun.
 
-> [!NOTE]
-> Using a different ESP32 board with a separate ILI9341 display? Update the `LED_R`, `LED_G`, `LED_B`, and backlight (`21`) pins in the sketch to match your wiring.
+### ⭐ Animated Starfield
 
----
+- 65 individually animated stars.
+- Independent twinkle phases and animation speeds.
+- Subtle brightness variations.
+- Slow horizontal star drift.
+- Randomly appearing shooting stars.
+- Shooting star trails with fading brightness.
 
-## 📐 Layout & Rendering Architecture
+### 🕒 Neon Digital Clock
 
-All graphics are rendered first into a full-screen `TFT_eSprite` (`320 × 240` pixels in 16-bit color, with 8-bit fallback) before pushing the complete frame to the display. This prevents screen tearing and flicker.
+- Large HH:MM:SS digital clock.
+- Automatic time synchronization through NTP.
+- Dutch CET/CEST timezone support.
+- Offline fallback clock when WiFi is unavailable.
+- Automatic transition between synchronized and fallback operation.
+- Cyan clock characters.
+- Neon-pink outline.
+- Additional black outer border for contrast.
 
-### Screen Coordinates & Layout (`320 × 240`)
+### 💡 RGB LED Atmosphere
 
-```text
-(0,0) ─────────────────────────────────────────────────────── (319,0)
-  │  *      .   *    Starfield (y: 2 .. HORIZON_Y - 24)   *     │
-  │        .          *         .-"""-.         *                │
-  │   *         .              /  Sun  \    *       .            │
-  │                           |=========|                        │
-(0,108) ──────────────────────|=========|─────────────────── (319,108)  <-- HORIZON_Y
-  │      /\      /\           '---------'         /\      /\     │
-  │     /  \    /  \      3D Wireframe Grid      /  \    /  \    │
-  │    /    \  /    \   (Painter's Algorithm)   /    \  /    \   │
-  │   /      \/      \    ┌───────────────┐    /      \/      \  │
-  │  /                \   │   21:45:00    │   /                \ │
-  │ /                  \  └───────────────┘  /                  \│
-(0,239) ───────────────────────────────────────────────────── (319,239)
+The onboard RGB LED provides an additional ambient lighting effect.
 
-```
+- Synthwave-magenta color.
+- Smooth brightness transitions.
+- Independent red, green and blue channel control.
+- Active-low LED support.
+- Continuously animated glow.
 
-### Frame Rendering Order (`loop()`)
+The LED effect is generated using a sine wave combined with smoothstep interpolation.
 
-1. **Sky Gradient (`y = 0` to `108`):** Computes the vertical color gradient per scanline and applies 2x2 Bayer dithering.
-2. **Stars & Shooting Stars:** Draws twinkling stars and active shooting stars above the horizon (`y < HORIZON_Y - 22`).
-3. **Sun & Glow:** Renders a radial glow (`glowR = 66`) and the striped sun (`sunR = 46`, centered at `x = 160, y = 96`).
-4. **3D Terrain & Grid (`y = 109` to `239`):**
-* Projects a grid of `14` rows deep by `17` columns wide into 2D screen coordinates using:
+## 🖥️ Hardware
 
-$$\text{scale} = \frac{\text{FOV}}{z}, \quad x_{2D} = 160 + x \cdot \text{scale}, \quad y_{2D} = 108 + (28 - y) \cdot \text{scale}$$
+**Target hardware:**
 
+- ESP32-2432S028 Cheap Yellow Display (CYD).
+- 2.8-inch TFT touchscreen.
+- 320 × 240 display resolution.
+- ILI9341 display controller.
+- Onboard RGB LED.
+- WiFi connectivity for NTP synchronization.
 
-* Draws back-to-front (*Painter's Algorithm*) filled dark mountain quads (`COL_MOUNTAIN`) with cyan grid lines that brighten closer to the camera.
+No external hardware is required.
 
+## 📚 Required Libraries
 
-5. **Retro Clock Overlay:** Draws the time centered near the bottom (`centerY = 240 - 2 - 3 - (textH / 2) - 10`) in three passes:
-* Black outer border (`3px` radius)
-* Neon-pink outline (`2px` radius, color `0xF810`)
-* Cyan interior text (`0x06DA`, text size `4`)
+Install the following libraries through the Arduino IDE Library Manager:
 
+| Library | Purpose |
+|---|---|
+| TFT_eSPI | Display rendering and sprite graphics |
+| SPI | Hardware communication |
+| WiFi | Wireless connectivity |
+| time.h | Time synchronization and formatting |
 
+The ESP32 Arduino Core must support the LEDC API used by this project.
 
----
+## ⚙️ Configuration
 
-## ⚙️ Installation & Configuration
+### WiFi Settings
 
-### 1. Required Libraries
-
-Install via the Arduino IDE Library Manager or PlatformIO:
-
-* **TFT_eSPI** by Bodmer
-
-> [!IMPORTANT]
-> **Configuring `TFT_eSPI` for the ESP32-2432S028 (CYD):**
-> Make sure your `User_Setup.h` inside the `TFT_eSPI` library folder matches the CYD pinout.
-
-```cpp
-#define ILI9341_2_DRIVER
-#define TFT_WIDTH  240
-#define TFT_HEIGHT 320
-
-#define TFT_MISO 12
-#define TFT_MOSI 13
-#define TFT_SCLK 14
-#define TFT_CS   15
-#define TFT_DC    2
-#define TFT_RST  -1
-#define TFT_BL   21
-
-#define SPI_FREQUENCY  55000000
-#define SPI_READ_FREQUENCY  20000000
-
-```
-
-### 2. WiFi & Timezone Setup
-
-Open the sketch and update the configuration constants near the top:
+Edit these values in the source code:
 
 ```cpp
-const char* WIFI_SSID = "YOUR_SSID";       // Leave empty ("") for direct offline mode
-const char* WIFI_PASS = "YOUR_PASSWORD";
-const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3"; // Default: Netherlands / Central Europe
-
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3";
 ```
+
+If you want to run the clock without WiFi, leave the SSID empty:
+
+```cpp
+const char* WIFI_SSID = "";
+const char* WIFI_PASS = "";
+```
+
+The clock will then use its internal fallback timer.
+
+### Offline Clock
+
+Set the initial fallback time:
+
+```cpp
+int fallbackHour   = 21;
+int fallbackMinute = 45;
+int fallbackSecond = 0;
+```
+
+When NTP synchronization is unavailable, the clock continues counting using `millis()`.
+
+### Terrain Parameters
+
+The landscape can be adjusted using these parameters:
+
+```cpp
+#define COLS 17
+#define ROWS 14
+
+#define Z_STEP 18.0f
+#define FOV    155.0f
+
+float speed = 4.85f;
+```
+
+| Parameter | Description |
+|---|---|
+| COLS | Number of terrain columns |
+| ROWS | Number of terrain depth rows |
+| Z_STEP | Distance between terrain rows |
+| FOV | Perspective strength |
+| speed | Forward terrain movement speed |
+
+### Starfield
+
+```cpp
+#define NUM_STARS 65
+```
+
+Increase or decrease the number of stars to change the density of the night sky.
+
+### RGB LED
+
+The default configuration uses:
+
+```cpp
+#define LED_R 4
+#define LED_G 16
+#define LED_B 17
+
+#define LED_ACTIVE_LOW true
+```
+
+Adjust the pin assignments and LED polarity if your CYD revision uses different wiring.
+
+## 🎨 Graphics & Rendering Techniques
+
+Several techniques are combined to create the visual effect:
+
+**1. Perspective Projection**
+
+3D terrain coordinates are converted into 2D screen coordinates using a perspective projection function.
+
+**2. Procedural Generation**
+
+Each new terrain row is generated using randomized elevation values, producing an endless changing landscape.
+
+**3. Painter's Algorithm**
+
+Terrain polygons are rendered from the distant rows towards the viewer to maintain the correct visual layering.
+
+**4. Color Interpolation**
+
+Smoothstep interpolation creates gradual atmospheric transitions and the changing colors of the retro sun.
+
+**5. Ordered Dithering**
+
+A small Bayer matrix introduces subtle variations in the sky gradient to reduce color banding on the 16-bit display.
+
+**6. Sprite Rendering**
+
+The complete scene is rendered into an off-screen TFT sprite before being transferred to the display.
+
+This helps prevent visible flickering during animation.
+
+## 🚀 Installation
+
+1. Install the ESP32 board package in Arduino IDE.
+2. Install TFT_eSPI.
+3. Configure TFT_eSPI for your CYD display.
+4. Open the `.ino` project.
+5. Configure your WiFi credentials or enable offline mode.
+6. Select the appropriate ESP32 board.
+7. Compile and upload.
+
+**Display configuration:** The project is designed for a 320 × 240 landscape display using:
+
+```cpp
+tft.setRotation(1);
+```
+
+## 🔧 Technical Notes
+
+- Designed around the ESP32-2432S028.
+- Uses 16-bit RGB565 graphics.
+- Uses a full-screen sprite for rendering.
+- Uses floating-point calculations for terrain projection.
+- Uses `millis()` for animation timing.
+- Uses NTP for automatic clock synchronization.
+- Uses ESP32 LEDC PWM for RGB LED brightness control.
+- WiFi is disabled after the initial synchronization attempt to reduce unnecessary wireless activity.
+
+## 🔮 Project Philosophy
+
+This project is about turning a small embedded display into something more than a conventional clock.
+
+It combines procedural graphics, mathematical perspective projection, atmospheric lighting and retro aesthetics into a self-contained digital installation.
+
+No external computer, graphics engine or dedicated GPU is needed.
+
+Just an ESP32, a small display and a little bit of mathematics.
+
+**Keep moving. Keep glowing. Stay synthwave.** 🌆
 
 ---
 
-## 🎛️ Customization Options
-
-| Parameter | Default | Effect |
-| --- | --- | --- |
-| `speed` | `4.85f` | Forward movement speed over the 3D grid |
-| `FOV` | `155.0f` | Field of view / perspective depth of the 3D projection |
-| `NUM_STARS` | `65` | Number of stars in the night sky |
-| `LED_ACTIVE_LOW` | `true` | Set to `false` if your board's RGB LED uses active-high logic |
-| `fallbackHour / Minute` | `21` / `45` | Starting time when WiFi is disabled or unavailable |
-
-> [!TIP]
-> Want more pink in the setting sun? Lower the `0.65f` divisor in `drawSkyAndSun()` (`float t = smoothstep(u / 0.65f);`) to a value such as `0.40f`.
-
-```
-
-```
+*Created for the ESP32 Cheap Yellow Display (CYD) by SanDutchmanCode.*
