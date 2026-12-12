@@ -5,16 +5,6 @@ A retro-futuristic **Synthwave / Outrun clock and 3D terrain visualizer** built 
 
 ---
 
-## 📑 Table of Contents
-
-- [✨ Features](#-features)
-- [🛠️ Hardware & Requirements](#️-hardware--requirements)
-- [📐 Layout & Rendering Architecture](#-layout--rendering-architecture)
-- [⚙️ Installation & Configuration](#️-installation--configuration)
-- [🎛️ Customization Options](#️-customization-options)
-
----
-
 ## ✨ Features
 
 - **Real-Time 3D Wireframe Terrain:** Procedurally generated mountain ranges flanking a central valley, smoothly projected with perspective and depth-based cyan shading.
